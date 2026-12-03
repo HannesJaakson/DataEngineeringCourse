@@ -1,0 +1,9 @@
+name: retail_dbt
+version: "1.0.0"
+profile: retail_dbt
+
+model-paths: ["models"]
+
+models:
+  retail_dbt:
+    +materialized: table

@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  # The analyses reference the Project 1 warehouse contract here. Use ref()
+  # for each relation once its dbt model is added to this project.
+  - name: warehouse
+    schema: "{{ target.schema }}"
+    tables:
+      - name: fact_sales
+      - name: dim_date
+      - name: dim_product
+      - name: dim_campaign
+      - name: dim_weather

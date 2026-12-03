@@ -3,3 +3,11 @@
 .salt
 .env
 __pycache__/
+project1/TESTING.md
+.gitignore
+
+# Project 2 local inputs and generated dbt output
+/project2/**/*.xml
+/project2/dbt_project/dbt_packages/
+/project2/dbt_project/logs/
+/project2/dbt_project/target/

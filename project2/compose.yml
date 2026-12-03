@@ -1,0 +1,170 @@
+x-dbt-env: &dbt-env
+  WAREHOUSE_DB_USER: ${WAREHOUSE_DB_USER:-retail_user}
+  WAREHOUSE_DB_PASSWORD: ${WAREHOUSE_DB_PASSWORD:-retail_pass}
+  WAREHOUSE_DB_NAME: ${WAREHOUSE_DB_NAME:-retail_db}
+  DBT_PROJECT_DIR: /dbt
+  DBT_PROFILES_DIR: /dbt
+  DBT_TARGET_PATH: /tmp/dbt-target
+  DBT_LOG_PATH: /tmp/dbt-logs
+
+services:
+  # ---------------------------------------------------------------------------
+  # Warehouse database — Airflow loads bronze, dbt builds the dw star schema
+  # ---------------------------------------------------------------------------
+  warehouse-db:
+    image: postgres:${POSTGRES_VERSION:-16.4}
+    environment:
+      POSTGRES_USER: ${WAREHOUSE_DB_USER:-retail_user}
+      POSTGRES_PASSWORD: ${WAREHOUSE_DB_PASSWORD:-retail_pass}
+      POSTGRES_DB: ${WAREHOUSE_DB_NAME:-retail_db}
+    ports:
+      - "127.0.0.1:${WAREHOUSE_HOST_PORT:-5434}:5432"
+    volumes:
+      - warehouse-data:/var/lib/postgresql/data
+      - ./sql/01_create_schemas.sql:/docker-entrypoint-initdb.d/01_create_schemas.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      retries: 5
+      start_period: 20s
+    restart: always
+
+  # ---------------------------------------------------------------------------
+  # Optional standalone dbt CLI, as in the course practice.
+  #   docker compose --profile dbt-cli up -d --build
+  #   docker compose exec dbt dbt debug
+  # ---------------------------------------------------------------------------
+  dbt:
+    profiles: [dbt-cli]
+    build:
+      context: .
+      dockerfile: dbt.Dockerfile
+    volumes:
+      - ./dbt_project:/dbt:ro
+    environment: *dbt-env
+    depends_on:
+      warehouse-db:
+        condition: service_healthy
+    tty: true
+    stdin_open: true
+    restart: always
+
+  # ---------------------------------------------------------------------------
+  # Airflow metadata database
+  # ---------------------------------------------------------------------------
+  airflow-db:
+    image: postgres:${POSTGRES_VERSION:-16.4}
+    environment:
+      POSTGRES_USER: ${AIRFLOW_DB_USER:-airflow}
+      POSTGRES_PASSWORD: ${AIRFLOW_DB_PASSWORD:-airflow}
+      POSTGRES_DB: ${AIRFLOW_DB_NAME:-airflow}
+    ports:
+      - "127.0.0.1:${AIRFLOW_DB_PORT:-5435}:5432"
+    volumes:
+      - airflow-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      retries: 5
+      start_period: 20s
+    restart: always
+
+  # ---------------------------------------------------------------------------
+  # Airflow — orchestrates ingestion and runs dbt
+  # dbt-core and dbt-postgres are pre-installed in airflow.Dockerfile so
+  # containers start immediately (no runtime pip install).
+  # ---------------------------------------------------------------------------
+  airflow-webserver:
+    build: &airflow-build
+      context: .
+      dockerfile: airflow.Dockerfile
+    command: webserver
+    user: "50000:0"
+    environment: &airflow-common-env
+      <<: *dbt-env
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${AIRFLOW_DB_USER:-airflow}:${AIRFLOW_DB_PASSWORD:-airflow}@airflow-db:5432/${AIRFLOW_DB_NAME:-airflow}
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__API__AUTH_BACKENDS: "airflow.api.auth.backend.basic_auth"
+      AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_WEBSERVER_SECRET_KEY:-project2-local-dev}
+      AIRFLOW_CONN_WAREHOUSE_DB: postgres://${WAREHOUSE_DB_USER:-retail_user}:${WAREHOUSE_DB_PASSWORD:-retail_pass}@warehouse-db:5432/${WAREHOUSE_DB_NAME:-retail_db}
+      POS_XML_DIR: /data/pos
+    ports:
+      - "127.0.0.1:${AIRFLOW_WEB_PORT:-8080}:8080"
+    volumes: &airflow-common-volumes
+      - ./dags:/opt/airflow/dags:ro
+      - airflow-logs:/opt/airflow/logs
+      - ./dbt_project:/dbt:ro
+      - type: bind
+        source: ${POS_XML_HOST_DIR:-../../anonymiseeritud}
+        target: /data/pos
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on: &airflow-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+      airflow-db:
+        condition: service_healthy
+      warehouse-db:
+        condition: service_healthy
+    restart: always
+
+  airflow-scheduler:
+    build: *airflow-build
+    command: scheduler
+    user: "50000:0"
+    environment: *airflow-common-env
+    volumes: *airflow-common-volumes
+    depends_on: *airflow-depends-on
+    restart: always
+
+  airflow-init:
+    build: *airflow-build
+    entrypoint: /bin/bash
+    user: "0:0"
+    command:
+      - -c
+      - |
+        set -e
+        chown 50000:0 /opt/airflow/logs
+        exec runuser -u airflow -- bash -euc '
+          airflow db migrate
+          airflow users create \
+            --username "$$AIRFLOW_ADMIN_USER" \
+            --password "$$AIRFLOW_ADMIN_PASSWORD" \
+            --firstname Admin --lastname User \
+            --role Admin --email "$$AIRFLOW_ADMIN_EMAIL"
+        '
+    environment:
+      <<: *airflow-common-env
+      AIRFLOW_ADMIN_USER: ${AIRFLOW_ADMIN_USER:-airflow}
+      AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:-airflow}
+      AIRFLOW_ADMIN_EMAIL: ${AIRFLOW_ADMIN_EMAIL:-admin@example.com}
+    volumes:
+      - airflow-logs:/opt/airflow/logs
+    depends_on:
+      airflow-db:
+        condition: service_healthy
+    restart: "no"
+
+  # ---------------------------------------------------------------------------
+  # Optional pgAdmin — browse warehouse-db and airflow-db in one UI
+  # ---------------------------------------------------------------------------
+  pgadmin:
+    profiles: [pgadmin]
+    image: elestio/pgadmin:${PGADMIN_VERSION:-REL-8_10}
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@example.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-pgadmin_pass}
+      CSRF_ENABLED: "False"
+    ports:
+      - "127.0.0.1:${PGADMIN_PORT:-5051}:80"
+    depends_on:
+      - warehouse-db
+      - airflow-db
+
+volumes:
+  warehouse-data:
+  airflow-data:
+  airflow-logs:
