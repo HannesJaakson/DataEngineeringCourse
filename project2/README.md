@@ -130,3 +130,9 @@ docker compose --profile pgadmin --profile dbt-cli down
 
 Run the last command when you want to stop the stack. The named database volumes
 retain the loaded data for the next startup.
+
+
+
+# AI usage links
+
+Hannes - https://chatgpt.com/share/6b11cc9a-4310-83ed-b037-c879232a11cb
