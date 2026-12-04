@@ -1,0 +1,20 @@
+version: 2
+
+snapshots:
+  - name: product_snapshot
+    description: >
+      Product name and segment history (SCD Type 2), source of dim_product. Run with
+      --vars '{batch_date: YYYY-MM-DD}', one day at a time and in date order. dbt_valid_from is the
+      business day the version was first seen. For a day older than the latest snapshotted day,
+      only products never seen before are added.
+    columns:
+      - name: product_code
+        description: Business key of the product.
+      - name: product_name
+        description: Product name (tracked).
+      - name: segment_code
+        description: Product segment code (tracked).
+      - name: segment_name
+        description: Product segment name (tracked).
+      - name: observed_on
+        description: The batch_date the row was taken from.

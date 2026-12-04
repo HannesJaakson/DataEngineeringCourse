@@ -1,0 +1,13 @@
+discount_type_code,discount_category,discount_category_eng,discount_group
+1,Rea allahindlus,Line discount,price
+2,Töötajasoodustus,Employee discount,personal
+3,Sünnipäevasoodustus,Birthday discount,personal
+4,Kohalik kampaania,Local campaign,campaign
+5,Nädalakampaania,Weekly campaign,campaign
+6,Nädalakampaania (kliendikaart),Weekly campaign (loyalty card),campaign
+7,Kuukampaania,Monthly campaign,campaign
+8,Kuukampaania (kliendikaart),Monthly campaign (loyalty card),campaign
+9,Hooajakampaania,Seasonal campaign,campaign
+10,Hooajakampaania (kliendikaart),Seasonal campaign (loyalty card),campaign
+11,Püsisoodustus,Permanent discount,price
+12,Püsisoodustus (kliendikaart),Permanent discount (loyalty card),price

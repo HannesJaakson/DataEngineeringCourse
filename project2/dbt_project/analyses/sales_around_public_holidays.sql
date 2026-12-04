@@ -1,3 +1,4 @@
+-- 4. Average daily sales on public holidays, days before holidays and other days.
 WITH daily_sales AS (
     SELECT d.full_date,
            CASE
@@ -6,8 +7,8 @@ WITH daily_sales AS (
                ELSE 'Other day'
            END AS day_type,
            SUM(s.sales_amount) AS sales_eur
-    FROM {{ source('warehouse', 'fact_sales') }} s
-    JOIN {{ source('warehouse', 'dim_date') }} d ON d.date_key = s.date_key
+    FROM {{ ref('fact_sales') }} s
+    JOIN {{ ref('dim_date') }} d ON d.date_key = s.date_key
     GROUP BY d.full_date, d.is_public_holiday, d.is_day_before_holiday
 )
 SELECT day_type,

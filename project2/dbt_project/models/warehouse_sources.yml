@@ -1,13 +1,36 @@
 version: 2
 
 sources:
-  # The analyses reference the Project 1 warehouse contract here. Use ref()
-  # for each relation once its dbt model is added to this project.
-  - name: warehouse
-    schema: "{{ target.schema }}"
+  - name: bronze
+    description: Raw data loaded by the Airflow DAGs. dbt only reads these tables.
+    schema: bronze
     tables:
-      - name: fact_sales
-      - name: dim_date
-      - name: dim_product
-      - name: dim_campaign
-      - name: dim_weather
+      - name: pos_sales_line
+        description: One row per product line on a receipt, loaded by load_pos_sales from the daily POS XML files.
+        columns:
+          - name: src_file_name
+            description: Source XML file name without .gz; with src_line_id the primary key.
+          - name: src_line_id
+            description: Line number in the source file.
+          - name: batch_date
+            description: Day the file covers.
+          - name: discount_details
+            description: JSON list of the line's discounts (tyyp, allahind, kampaania_kood or allahindluse_tyyp).
+          - name: loaded_at
+            description: When the row was loaded into bronze.
+
+      - name: pos_payment_line
+        description: One row per payment line on a receipt, loaded by load_pos_sales from the same files.
+        columns:
+          - name: src_file_name
+            description: Source XML file name without .gz; with src_payment_id the primary key.
+          - name: payment_method_code
+            description: Payment method code from the XSD.
+
+      - name: weather_hourly
+        description: Hourly weather observations, one row per station, UTC hour and measurement, loaded by load_weather_hourly.
+        columns:
+          - name: observed_at
+            description: Observation hour (UTC).
+          - name: element_code
+            description: TA, RH, PR1H or WS10M.

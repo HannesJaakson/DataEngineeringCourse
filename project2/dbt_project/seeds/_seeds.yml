@@ -1,0 +1,85 @@
+version: 2
+
+seeds:
+  - name: d_date_fixed
+    description: >
+      Calendar 2009-01-01 to 2050-12-31 with Estonian public holidays and workdays.
+      Source of dim_date. Column names are lower-cased when loaded. WeekNumber is not an ISO week,
+      so dim_date calculates the ISO week itself.
+    config:
+      column_types:
+        DateId: integer
+        SrcDate: date
+        MonthId: varchar(6)
+        quarterid: varchar(5)
+        WeekId: varchar(6)
+        IsHoliday: smallint
+        IsWorkday: smallint
+        FirstDateOfYear: date
+        LastDateOfYear: date
+        FirstDateOfQuarter: date
+        LastDateOfQuarter: date
+        FirstDateOfMonth: date
+        LastDateOfMonth: date
+        FirstDateOfWeek: date
+        LastDateOfWeek: date
+    columns:
+      - name: srcdate
+        description: Calendar date.
+        data_tests: [unique, not_null]
+      - name: isholiday
+        description: 1 = Estonian public holiday.
+        data_tests:
+          - accepted_values:
+              values: [0, 1]
+      - name: isworkday
+        description: 1 = working day.
+
+  - name: discount_categories
+    description: The 12 discount categories allowed by vsp_sales_v2.xsd, with English names and a group.
+    config:
+      column_types:
+        discount_type_code: smallint
+    columns:
+      - name: discount_type_code
+        description: Code used as discount_type_key.
+        data_tests: [unique, not_null]
+      - name: discount_category
+        description: Category exactly as in the POS file (Soodustused/tyyp).
+        data_tests: [unique, not_null]
+      - name: discount_category_eng
+        description: English name.
+      - name: discount_group
+        description: campaign, price or personal.
+        data_tests:
+          - accepted_values:
+              values: [campaign, price, personal]
+
+  - name: payment_types
+    description: >
+      Payment method codes allowed by vsp_sales_v2.xsd. Codes without a known meaning are named "Other (code N)".
+    config:
+      column_types:
+        payment_type_code: smallint
+    columns:
+      - name: payment_type_code
+        description: Code from raha_kaive/makseviisi_kood; used as payment_type_key.
+        data_tests: [unique, not_null]
+      - name: payment_type_name
+        description: Payment method name.
+      - name: payment_group
+        description: cash, card, app, voucher, loyalty or other.
+        data_tests:
+          - accepted_values:
+              values: [cash, card, app, voucher, loyalty, other]
+
+  - name: stores
+    description: Store attributes not present in the POS files, and the weather station used for each store.
+    columns:
+      - name: store_id
+        description: Anonymised store code (poe_kood).
+        data_tests: [unique, not_null]
+      - name: store_name
+        description: Anonymised display name.
+      - name: weather_station_code
+        description: Weather station whose observations describe the store's weather.
