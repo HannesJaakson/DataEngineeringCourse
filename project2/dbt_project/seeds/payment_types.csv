@@ -1,0 +1,15 @@
+payment_type_code,payment_type_name,payment_group
+1,Cash,cash
+2,Card,card
+3,Invoice,other
+4,Bottle deposit voucher,voucher
+5,Gift card,voucher
+6,Bonus points,loyalty
+7,Säästukaart+,loyalty
+14,Cash withdrawal,cash
+15,COOP cash out,cash
+16,COOP cash in,cash
+17,Mobile app,app
+18,Mobile app SK+,app
+19,Mobile app COOP Pluss,app
+20,Shopping centre gift card,voucher

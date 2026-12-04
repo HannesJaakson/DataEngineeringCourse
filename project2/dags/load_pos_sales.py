@@ -63,6 +63,7 @@ def parse_pos_sales(path, batch_date, xsd_version):
 
     store_id = required_text(root, "poe_kood")
     rows = []
+    payments = []
     seen_receipts = set()
     for receipt in root.findall("kassatoiming"):
         till_no = int(required_text(receipt, "kassa_kood"))
@@ -113,9 +114,27 @@ def parse_pos_sales(path, batch_date, xsd_version):
                 )
             )
 
+        for payment_line_no, payment in enumerate(receipt.findall("raha_kaive"), start=1):
+            payments.append(
+                (
+                    source_file_name(path),
+                    len(payments) + 1,
+                    batch_date,
+                    store_id,
+                    till_no,
+                    receipt_no,
+                    payment_line_no,
+                    # Payments have no time of their own; the receipt was paid at <aeg>.
+                    sale_ts,
+                    int(required_text(payment, "makseviisi_kood")),
+                    Decimal(required_text(payment, "maksumus")),
+                    xsd_version,
+                )
+            )
+
     if not rows:
         raise ValueError(f"No receipt sales lines found in {path.name}")
-    return rows
+    return rows, payments
 
 
 def create_tables(conn):
@@ -152,6 +171,28 @@ def create_tables(conn):
         # NULL marks rows loaded before XSD validation was added.
         cursor.execute("ALTER TABLE bronze.pos_sales_line ADD COLUMN IF NOT EXISTS xsd_version smallint")
         cursor.execute(
+            "ALTER TABLE bronze.pos_sales_line ADD COLUMN IF NOT EXISTS loaded_at timestamptz NOT NULL DEFAULT now()"
+        )
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS bronze.pos_payment_line (
+                src_file_name text NOT NULL,
+                src_payment_id bigint NOT NULL,
+                batch_date date NOT NULL,
+                store_id text NOT NULL,
+                till_no integer NOT NULL,
+                receipt_no integer NOT NULL,
+                payment_line_no integer NOT NULL,
+                payment_ts timestamp NOT NULL,
+                payment_method_code smallint NOT NULL,
+                amount numeric NOT NULL,
+                xsd_version smallint NOT NULL,
+                loaded_at timestamptz NOT NULL DEFAULT now(),
+                PRIMARY KEY (src_file_name, src_payment_id)
+            )
+            """
+        )
+        cursor.execute(
             """
             CREATE TABLE IF NOT EXISTS bronze.load_error (
                 load_error_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -169,13 +210,12 @@ def create_tables(conn):
 
 
 def load_pos_file(conn, path, batch_date, xsd_version):
-    rows = parse_pos_sales(path, batch_date, xsd_version)
+    rows, payments = parse_pos_sales(path, batch_date, xsd_version)
 
     with conn, conn.cursor() as cursor:
-        # Delete and insert together so a failed load keeps the previous rows.
-        cursor.execute(
-            "DELETE FROM bronze.pos_sales_line WHERE src_file_name = %s", (source_file_name(path),)
-        )
+        # Sales and payments of a file are replaced together; a failed load keeps the previous rows.
+        for table in ("pos_sales_line", "pos_payment_line"):
+            cursor.execute(f"DELETE FROM bronze.{table} WHERE src_file_name = %s", (source_file_name(path),))
         execute_values(
             cursor,
             """
@@ -190,8 +230,19 @@ def load_pos_file(conn, path, batch_date, xsd_version):
             rows,
             page_size=1000,
         )
+        execute_values(
+            cursor,
+            """
+            INSERT INTO bronze.pos_payment_line (
+                src_file_name, src_payment_id, batch_date, store_id, till_no, receipt_no,
+                payment_line_no, payment_ts, payment_method_code, amount, xsd_version
+            ) VALUES %s
+            """,
+            payments,
+            page_size=1000,
+        )
 
-    logging.info("Loaded %s sales lines from %s into bronze.pos_sales_line", len(rows), path.name)
+    logging.info("Loaded %s sales lines and %s payment lines from %s", len(rows), len(payments), path.name)
 
 
 def find_pos_files(source_dir, requested_date):

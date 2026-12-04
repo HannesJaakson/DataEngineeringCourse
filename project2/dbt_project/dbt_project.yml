@@ -3,7 +3,28 @@ version: "1.0.0"
 profile: retail_dbt
 
 model-paths: ["models"]
+analysis-paths: ["analyses"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+vars:
+  # Day processed by the product snapshot and the incremental facts, e.g.
+  #   dbt build --vars '{batch_date: 2026-11-03}'
+  # A full rebuild of the facts: dbt build --full-refresh
+  batch_date: null
 
 models:
   retail_dbt:
-    +materialized: table
+    silver:
+      +schema: silver
+      +materialized: view
+    gold:
+      +schema: dw
+      +materialized: table
+
+seeds:
+  retail_dbt:
+    +schema: silver
+    +quote_columns: false

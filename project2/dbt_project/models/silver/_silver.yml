@@ -1,0 +1,74 @@
+version: 2
+
+models:
+  - name: silver_pos_sales_line
+    description: >
+      Thin cleaning layer over bronze.pos_sales_line, one row per product line on a receipt.
+      Adds receipt_id, the sale hour, a discount total without NULLs and flags derived from the discount JSON.
+    columns:
+      - name: src_file_name
+        description: Source XML file name (without .gz).
+      - name: src_line_id
+        description: Line number in the source file.
+      - name: batch_date
+        description: Day the file covers; every sale time falls on this day.
+      - name: receipt_id
+        description: Store-till-receipt number-date; identifies a receipt.
+      - name: sale_ts
+        description: Time the receipt was paid (local time, as in the POS file).
+      - name: sale_hour
+        description: Hour of sale_ts, 0-23.
+      - name: discount_amount
+        description: Total discount on the line; 0 when the line has no discount.
+      - name: discount_count
+        description: Number of discount entries on the line.
+      - name: has_campaign_discount
+        description: True if any discount entry on the line has a campaign code.
+      - name: is_return
+        description: True for a negative quantity (returned product).
+
+  - name: silver_pos_discount
+    description: One row per discount entry on a sales line, unpacked from bronze discount_details.
+    columns:
+      - name: discount_no
+        description: Order of the entry within the line, from 1.
+      - name: discount_category
+        description: Category as in the file (Soodustused/tyyp).
+      - name: discount_amount
+        description: Discount given by this entry, EUR.
+      - name: campaign_code
+        description: Pseudonymised campaign code; NULL for a manual discount.
+      - name: manual_discount_type
+        description: 1 keyed at till, 2 discount code, 3 personal offer; NULL for a campaign discount.
+
+  - name: silver_pos_payment
+    description: One row per payment line on a receipt, from bronze.pos_payment_line.
+    columns:
+      - name: receipt_id
+        description: Store-till-receipt number-date; the same id as in silver_pos_sales_line.
+      - name: payment_ts
+        description: Time the receipt was paid.
+      - name: payment_method_code
+        description: Payment method code from the XSD.
+      - name: amount
+        description: Paid amount, EUR.
+
+  - name: silver_weather_hourly
+    description: >
+      One row per weather station and local (Europe/Tallinn) hour, with the four measurements pivoted to columns.
+      The two UTC hours of the repeated autumn clock-change hour are combined.
+    columns:
+      - name: observation_date
+        description: Local date of the observation hour.
+      - name: observation_hour
+        description: Local hour, 0-23.
+      - name: observed_at_utc
+        description: Start of the observation hour in UTC.
+      - name: air_temp_c
+        description: Air temperature, °C (TA).
+      - name: precipitation_mm
+        description: Precipitation during the hour, mm (PR1H).
+      - name: wind_speed_ms
+        description: Wind speed, 10-minute average, m/s (WS10M).
+      - name: rel_humidity_pct
+        description: Relative humidity, % (RH).

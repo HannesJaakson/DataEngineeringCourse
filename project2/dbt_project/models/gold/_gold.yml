@@ -1,0 +1,289 @@
+version: 2
+
+models:
+  # ---------------------------------------------------------------- facts
+  - name: fact_sales
+    description: >
+      Grain: one product line on one receipt. Incremental: the first build and --full-refresh load every day,
+      later runs replace only the day in var batch_date. Discount details are in fact_sales_discount;
+      weather is joined through fact_weather_hourly (date_key, sale_hour, the store's weather station).
+    columns:
+      - name: sales_line_key
+        description: Surrogate key, md5 of src_file_name and src_line_id.
+        data_tests: [unique, not_null]
+      - name: date_key
+        description: Day of sale (yyyymmdd).
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_date'), field: date_key}
+      - name: store_key
+        description: Store.
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_store'), field: store_key}
+      - name: product_key
+        description: Product version valid on the day of sale.
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_product'), field: product_key}
+      - name: receipt_id
+        description: Degenerate dimension, store-till-receipt number-date; links to fact_payment.
+        data_tests: [not_null]
+      - name: till_no
+        description: Till number.
+      - name: receipt_line_no
+        description: Line number within the receipt.
+      - name: sale_ts
+        description: Time the receipt was paid (local time).
+      - name: sale_hour
+        description: Hour of sale, 0-23 (local time).
+      - name: has_loyalty_card
+        description: A loyalty card was presented on the receipt.
+      - name: quantity
+        description: Quantity sold (pieces or kg); negative for a return.
+      - name: sales_amount
+        description: Amount paid incl. VAT and after discounts, EUR.
+      - name: regular_price
+        description: Regular unit price before discount, EUR.
+      - name: discount_amount
+        description: Total discount on the line, EUR (sum of its fact_sales_discount rows).
+      - name: has_campaign_discount
+        description: True if at least one discount on the line came from a campaign.
+      - name: vat_rate
+        description: VAT rate, %.
+      - name: is_return
+        description: True for a returned product (negative quantity).
+      - name: src_file_name
+        description: Lineage, source XML file.
+      - name: src_line_id
+        description: Lineage, line number in the source file.
+
+  - name: fact_sales_discount
+    description: "Grain: one discount entry on one sales line. A line can have several discounts. Incremental like fact_sales."
+    columns:
+      - name: sales_discount_key
+        description: Surrogate key, md5 of the source line and discount_no.
+        data_tests: [unique, not_null]
+      - name: sales_line_key
+        description: The discounted sales line.
+        data_tests:
+          - not_null
+          - relationships: {to: ref('fact_sales'), field: sales_line_key}
+      - name: discount_no
+        description: Order of the discount within the line, from 1.
+      - name: date_key
+        description: Day of sale.
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_date'), field: date_key}
+      - name: store_key
+        description: Store.
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_store'), field: store_key}
+      - name: discount_type_key
+        description: Discount category.
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_discount_type'), field: discount_type_key}
+      - name: campaign_key
+        description: Campaign; the 'NONE' row for a discount without a campaign.
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_campaign'), field: campaign_key}
+      - name: manual_discount_type
+        description: For a manual discount, 1 keyed at till, 2 discount code, 3 personal offer.
+      - name: discount_amount
+        description: Discount given by this entry, EUR.
+
+  - name: fact_payment
+    description: "Grain: one payment line of a receipt (payment method and amount). Linked to fact_sales through receipt_id. Incremental like fact_sales."
+    columns:
+      - name: payment_line_key
+        description: Surrogate key, md5 of src_file_name and src_payment_id.
+        data_tests: [unique, not_null]
+      - name: date_key
+        description: Day of payment.
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_date'), field: date_key}
+      - name: store_key
+        description: Store.
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_store'), field: store_key}
+      - name: payment_type_key
+        description: Payment method.
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_payment_type'), field: payment_type_key}
+      - name: receipt_id
+        description: Degenerate dimension; the same id as in fact_sales.
+        data_tests: [not_null]
+      - name: payment_line_no
+        description: Payment line number within the receipt (1..n).
+      - name: payment_ts
+        description: Time the receipt was paid.
+      - name: amount
+        description: Paid amount, EUR.
+      - name: src_file_name
+        description: Lineage, source XML file.
+      - name: src_payment_id
+        description: Lineage, payment line number in the source file.
+
+  - name: fact_weather_hourly
+    description: >
+      Grain: one weather station and one local hour. Weather measurements are facts, not dimension attributes.
+      Join to sales on date_key, hour_of_day and the store's weather_station_key. Incremental: replaces the local day in var batch_date.
+    columns:
+      - name: weather_hour_key
+        description: Surrogate key, md5 of station, local date and hour.
+        data_tests: [unique, not_null]
+      - name: date_key
+        description: Local date of the observation hour.
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_date'), field: date_key}
+      - name: hour_of_day
+        description: Local hour, 0-23.
+        data_tests: [not_null]
+      - name: weather_station_key
+        description: Weather station.
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_weather_station'), field: weather_station_key}
+      - name: observed_at_utc
+        description: Start of the observation hour in UTC.
+      - name: air_temp_c
+        description: Air temperature, °C.
+      - name: precipitation_mm
+        description: Precipitation during the hour, mm.
+      - name: wind_speed_ms
+        description: Wind speed, 10-minute average, m/s.
+      - name: rel_humidity_pct
+        description: Relative humidity, %.
+      - name: is_rainy
+        description: precipitation_mm > 0; NULL when precipitation is missing.
+
+  # ----------------------------------------------------------- dimensions
+  - name: dim_date
+    description: Calendar 2009-2050 with Estonian public holidays (static), from the d_date_fixed seed.
+    columns:
+      - name: date_key
+        description: Surrogate key, yyyymmdd.
+        data_tests: [unique, not_null]
+      - name: full_date
+        description: Calendar date.
+        data_tests: [unique, not_null]
+      - name: iso_year
+        description: ISO year (differs from year around New Year).
+      - name: iso_week
+        description: ISO week number, calculated from the date.
+      - name: day_of_week
+        description: ISO day of week, 1 = Monday.
+      - name: is_weekend
+        description: Saturday or Sunday.
+      - name: is_workday
+        description: Working day (from the seed).
+      - name: is_public_holiday
+        description: Estonian public holiday (from the seed).
+      - name: is_day_before_holiday
+        description: The next day is a public holiday.
+
+  - name: dim_store
+    description: Store dimension, SCD Type 1, from the stores seed.
+    columns:
+      - name: store_key
+        description: Surrogate key, md5 of store_id.
+        data_tests: [unique, not_null]
+      - name: store_id
+        description: Anonymised store code from the POS file.
+        data_tests: [unique, not_null]
+      - name: store_name
+        description: Anonymised display name.
+      - name: weather_station_code
+        description: Weather station used for this store.
+      - name: weather_station_key
+        description: Key of that station, for joining fact_weather_hourly.
+        data_tests:
+          - relationships: {to: ref('dim_weather_station'), field: weather_station_key}
+
+  - name: dim_weather_station
+    description: Weather stations (static).
+    columns:
+      - name: weather_station_key
+        description: Surrogate key, md5 of station_code.
+        data_tests: [unique, not_null]
+      - name: station_code
+        description: Station code at the Environment Agency, e.g. AJTART01.
+        data_tests: [unique, not_null]
+      - name: station_name
+        description: Station name; NULL until observations for the station are loaded.
+
+  - name: dim_product
+    description: >
+      Product dimension, SCD Type 2 (name and segment history), from product_snapshot. A sales line uses the version
+      where valid_from <= sale date < valid_to. The first version of a product is valid from 1900-01-01.
+    columns:
+      - name: product_key
+        description: Surrogate key of the version (dbt_scd_id).
+        data_tests: [unique, not_null]
+      - name: product_code
+        description: Business key, product code from the POS file.
+        data_tests: [not_null]
+      - name: sku_id
+        description: SKU id when the version was first seen.
+      - name: product_name
+        description: Product name.
+      - name: segment_code
+        description: Product segment code.
+      - name: segment_name
+        description: Product segment name.
+      - name: valid_from
+        description: Version valid from (inclusive).
+      - name: valid_to
+        description: Version valid to (exclusive); 9999-12-31 for the current version.
+      - name: is_current
+        description: True for the current version.
+      - name: version_seen_on
+        description: Business day this version was first seen.
+
+  - name: dim_campaign
+    description: Campaigns seen in the discounts (SCD Type 1), plus a 'NONE' row for discounts without a campaign.
+    columns:
+      - name: campaign_key
+        description: Surrogate key, md5 of campaign_code.
+        data_tests: [unique, not_null]
+      - name: campaign_code
+        description: Pseudonymised campaign code, or 'NONE'.
+        data_tests: [unique, not_null]
+      - name: is_campaign
+        description: False only for the 'NONE' row.
+      - name: first_seen_on
+        description: First day the campaign appears in sales.
+      - name: last_seen_on
+        description: Last day the campaign appears in sales.
+
+  - name: dim_discount_type
+    description: The 12 discount categories allowed by the XSD (static).
+    columns:
+      - name: discount_type_key
+        description: Code 1-12.
+        data_tests: [unique, not_null]
+      - name: discount_category
+        description: Category as in the POS file.
+      - name: discount_category_eng
+        description: English name.
+      - name: discount_group
+        description: campaign, price or personal.
+
+  - name: dim_payment_type
+    description: Payment method codes allowed by the XSD (static).
+    columns:
+      - name: payment_type_key
+        description: Payment method code.
+        data_tests: [unique, not_null]
+      - name: payment_type_name
+        description: Payment method name.
+      - name: payment_group
+        description: cash, card, voucher, loyalty or other.
