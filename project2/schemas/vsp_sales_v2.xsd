@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Data contract for the anonymised daily POS sales file (course project, Group 25).
+  Simplified from the structure of the source files: only sales receipts and campaigns are kept.
+  Code lists are restricted to known values, and anonymised fields must match their
+  pseudonym format, so a file that was not anonymised fails validation.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <!-- ===== Simple types ===== -->
+  <xs:simpleType name="amount">              <!-- money / quantity: max 12 digits, 4 decimals -->
+    <xs:restriction base="xs:decimal"><xs:totalDigits value="12"/><xs:fractionDigits value="4"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="productCode">         <!-- EAN-13/8, UPC or in-store code -->
+    <xs:restriction base="xs:string"><xs:minLength value="1"/><xs:maxLength value="16"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="skuId"><xs:restriction base="xs:integer"><xs:totalDigits value="22"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="name"><xs:restriction base="xs:string"><xs:maxLength value="100"/></xs:restriction></xs:simpleType>
+
+  <!-- anonymised identifiers -->
+  <xs:simpleType name="storeId"><xs:restriction base="xs:string"><xs:pattern value="[A-Z0-9]{2,8}"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="zeroGln"><xs:restriction base="xs:string"><xs:pattern value="0{13}"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="customerId"><xs:restriction base="xs:string"><xs:pattern value="K[0-9]{6}"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="campaignId"><xs:restriction base="xs:string"><xs:pattern value="C[0-9A-F]{8}"/></xs:restriction></xs:simpleType>
+
+  <!-- code lists -->
+  <xs:simpleType name="tillType">            <!-- 1 staffed, 2 self-checkout, 3 scan&go, 4 cash SCO, 5 mini SCO -->
+    <xs:restriction base="xs:unsignedByte"><xs:minInclusive value="1"/><xs:maxInclusive value="5"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="lineTechnology">      <!-- 1 till, 2 self-checkout, 3 hand scanner, 4 mobile app -->
+    <xs:restriction base="xs:unsignedByte"><xs:minInclusive value="1"/><xs:maxInclusive value="4"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="flag01"><xs:restriction base="xs:unsignedByte"><xs:enumeration value="0"/><xs:enumeration value="1"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="vatRate">
+    <xs:restriction base="xs:unsignedByte">
+      <xs:enumeration value="0"/><xs:enumeration value="5"/><xs:enumeration value="9"/><xs:enumeration value="13"/>
+      <xs:enumeration value="18"/><xs:enumeration value="20"/><xs:enumeration value="22"/><xs:enumeration value="24"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="paymentMethod">       <!-- descriptions in dw.dim_payment_type -->
+    <xs:restriction base="xs:unsignedByte">
+      <xs:enumeration value="1"/><xs:enumeration value="2"/><xs:enumeration value="3"/><xs:enumeration value="4"/>
+      <xs:enumeration value="5"/><xs:enumeration value="6"/><xs:enumeration value="7"/><xs:enumeration value="14"/>
+      <xs:enumeration value="15"/><xs:enumeration value="16"/><xs:enumeration value="17"/><xs:enumeration value="18"/>
+      <xs:enumeration value="19"/><xs:enumeration value="20"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="manualDiscountType">  <!-- 1 keyed at till, 2 discount code, 3 personal offer -->
+    <xs:restriction base="xs:unsignedByte"><xs:minInclusive value="1"/><xs:maxInclusive value="3"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="discountCategory">    <!-- generic categories set by anonymisation -->
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Rea allahindlus"/>
+      <xs:enumeration value="Töötajasoodustus"/>
+      <xs:enumeration value="Sünnipäevasoodustus"/>
+      <xs:enumeration value="Kohalik kampaania"/>
+      <xs:enumeration value="Nädalakampaania"/>
+      <xs:enumeration value="Nädalakampaania (kliendikaart)"/>
+      <xs:enumeration value="Kuukampaania"/>
+      <xs:enumeration value="Kuukampaania (kliendikaart)"/>
+      <xs:enumeration value="Hooajakampaania"/>
+      <xs:enumeration value="Hooajakampaania (kliendikaart)"/>
+      <xs:enumeration value="Püsisoodustus"/>
+      <xs:enumeration value="Püsisoodustus (kliendikaart)"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="campaignStatus">      <!-- 1 active, 2 ended/cancelled -->
+    <xs:restriction base="xs:unsignedByte"><xs:enumeration value="1"/><xs:enumeration value="2"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="campaignSubtype">
+    <xs:restriction base="xs:unsignedByte"><xs:minInclusive value="1"/><xs:maxInclusive value="7"/></xs:restriction>
+  </xs:simpleType>
+
+  <!-- ===== File ===== -->
+  <xs:element name="data_to_vsp">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="poe_kood" type="storeId"/>
+        <xs:element name="gln" type="zeroGln"/>
+        <xs:element name="faili_tegemise_aeg" type="xs:dateTime"/>
+        <xs:element name="faili_periood_algus" type="xs:dateTime"/>
+        <xs:element name="faili_periood_kestus" type="xs:unsignedInt" fixed="86400"/>
+        <xs:element name="kassatoiming" type="Receipt" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="kampaania" type="Campaign" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <!-- till + receipt number is unique within a daily file -->
+    <xs:unique name="u_receipt">
+      <xs:selector xpath="kassatoiming"/>
+      <xs:field xpath="kassa_kood"/><xs:field xpath="tseki_nr"/>
+    </xs:unique>
+    <xs:unique name="u_campaign">
+      <xs:selector xpath="kampaania"/>
+      <xs:field xpath="kampaania_kood"/>
+    </xs:unique>
+  </xs:element>
+
+  <!-- one receipt -->
+  <xs:complexType name="Receipt">
+    <xs:sequence>
+      <xs:element name="kassa_kood" type="xs:unsignedInt"/>
+      <xs:element name="kassa_tyyp" type="tillType"/>
+      <xs:element name="tseki_nr" type="xs:unsignedLong"/>
+      <xs:element name="aeg" type="xs:dateTime"/>                  <!-- fully paid -->
+      <xs:element name="trykk" type="flag01"/>                     <!-- receipt printed -->
+      <xs:element name="kassiir" type="xs:unsignedInt"/>           <!-- pseudonymised cashier number -->
+      <xs:element name="klient" type="customerId" minOccurs="0"/>  <!-- pseudonymised loyalty card -->
+      <xs:element name="kauba_kaive" type="SalesLine" maxOccurs="unbounded"/>
+      <xs:element name="raha_kaive" type="Payment" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- one product line on a receipt (negative quantity = return) -->
+  <xs:complexType name="SalesLine">
+    <xs:sequence>
+      <xs:element name="tehnoloogia_tyyp" type="lineTechnology"/>
+      <xs:element name="reg_aeg" type="xs:dateTime"/>              <!-- scanned -->
+      <xs:element name="kaup_kood" type="productCode"/>
+      <xs:element name="kogus" type="amount"/>
+      <xs:element name="maksumus" type="amount"/>                  <!-- incl. VAT -->
+      <xs:element name="nimetus" type="name"/>
+      <xs:element name="segmendinimi" type="name"/>
+      <xs:element name="segmendikood" type="xs:string"/>
+      <xs:element name="tavahind" type="amount"/>
+      <xs:element name="Soodustused" type="Discount" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="km_prots" type="vatRate"/>
+      <xs:element name="skuid" type="skuId"/>
+      <xs:element name="soodustus" type="amount" minOccurs="0"/>   <!-- total discount on the line -->
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Discount">
+    <xs:sequence>
+      <xs:element name="tyyp" type="discountCategory"/>
+      <xs:element name="allahind" type="amount"/>
+      <xs:choice minOccurs="0">
+        <xs:element name="kampaania_kood" type="campaignId"/>
+        <xs:element name="allahindluse_tyyp" type="manualDiscountType"/>
+      </xs:choice>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Payment">
+    <xs:sequence>
+      <xs:element name="makseviisi_kood" type="paymentMethod"/>
+      <xs:element name="maksumus" type="amount"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- local campaign and its products -->
+  <xs:complexType name="Campaign">
+    <xs:sequence>
+      <xs:element name="kampaania_kood" type="campaignId"/>
+      <xs:element name="kampaania_nimetus" type="xs:string"/>      <!-- blanked by anonymisation -->
+      <xs:element name="algus" type="xs:date"/>
+      <xs:element name="lopp" type="xs:date"/>
+      <xs:element name="tyyp" type="campaignStatus"/>
+      <xs:element name="alamtyyp" type="campaignSubtype" minOccurs="0"/>
+      <xs:element name="toode" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="ean" type="productCode"/>
+            <xs:element name="skuid" type="skuId" minOccurs="0"/>
+            <xs:element name="toote_nimetus" type="name"/>
+            <xs:element name="kampaania_hind" type="amount"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+</xs:schema>
