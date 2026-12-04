@@ -1,5 +1,6 @@
 """Check that Airflow can read the POS input and reach the warehouse."""
 
+import gzip
 import os
 from pathlib import Path
 
@@ -11,8 +12,13 @@ from airflow.providers.postgres.hooks.postgres import PostgresHook
 
 
 def check_pos_xml():
-    path = Path(os.environ["POS_XML_DIR"]) / "pood_261101_1.xml"
-    with path.open("rb") as pos_xml:
+    source_dir = Path(os.environ["POS_XML_DIR"])
+    candidates = [source_dir / "pood_261101_1.xml.gz", source_dir / "pood_261101_1.xml"]
+    path = next((candidate for candidate in candidates if candidate.is_file()), None)
+    if path is None:
+        raise FileNotFoundError(f"No pood_261101_1.xml or .xml.gz in {source_dir}")
+    # Reading one byte through gzip also checks that a .gz file decompresses.
+    with (gzip.open(path, "rb") if path.suffix == ".gz" else path.open("rb")) as pos_xml:
         if not pos_xml.read(1):
             raise ValueError(f"POS XML is empty: {path}")
     print(f"Read POS input {path}")

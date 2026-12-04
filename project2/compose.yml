@@ -89,6 +89,8 @@ services:
       AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_WEBSERVER_SECRET_KEY:-project2-local-dev}
       AIRFLOW_CONN_WAREHOUSE_DB: postgres://${WAREHOUSE_DB_USER:-retail_user}:${WAREHOUSE_DB_PASSWORD:-retail_pass}@warehouse-db:5432/${WAREHOUSE_DB_NAME:-retail_db}
       POS_XML_DIR: /data/pos
+      POS_XSD_PATH: /opt/airflow/schemas/vsp_sales_v2.xsd
+      POS_QUARANTINE_DIR: /data/quarantine
     ports:
       - "127.0.0.1:${AIRFLOW_WEB_PORT:-8080}:8080"
     volumes: &airflow-common-volumes
@@ -101,6 +103,13 @@ services:
         read_only: true
         bind:
           create_host_path: false
+      - ./schemas:/opt/airflow/schemas:ro
+      # Invalid POS files are copied here; the input folder above stays read-only.
+      - type: bind
+        source: ${POS_QUARANTINE_HOST_DIR:-../../quarantine}
+        target: /data/quarantine
+        bind:
+          create_host_path: true
     depends_on: &airflow-depends-on
       airflow-init:
         condition: service_completed_successfully
@@ -127,7 +136,7 @@ services:
       - -c
       - |
         set -e
-        chown 50000:0 /opt/airflow/logs
+        chown 50000:0 /opt/airflow/logs /data/quarantine
         exec runuser -u airflow -- bash -euc '
           airflow db migrate
           airflow users create \
@@ -143,6 +152,11 @@ services:
       AIRFLOW_ADMIN_EMAIL: ${AIRFLOW_ADMIN_EMAIL:-admin@example.com}
     volumes:
       - airflow-logs:/opt/airflow/logs
+      - type: bind
+        source: ${POS_QUARANTINE_HOST_DIR:-../../quarantine}
+        target: /data/quarantine
+        bind:
+          create_host_path: true
     depends_on:
       airflow-db:
         condition: service_healthy

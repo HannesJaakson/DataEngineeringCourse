@@ -1,8 +1,15 @@
-"""Load daily POS exports into the bronze sales-line table."""
+"""Validate daily POS exports against the XSD and load the valid ones into bronze.
 
+Invalid files are copied to the quarantine folder and logged in bronze.load_error;
+the remaining files still load.
+"""
+
+import gzip
 import json
 import logging
 import os
+import re
+import shutil
 import xml.etree.ElementTree as ET
 from contextlib import closing
 from datetime import date, datetime
@@ -14,7 +21,27 @@ from airflow import DAG
 from airflow.models.param import Param
 from airflow.operators.python import PythonOperator
 from airflow.providers.postgres.hooks.postgres import PostgresHook
+from lxml import etree
 from psycopg2.extras import execute_values
+
+FILE_PATTERN = re.compile(r"pood_(\d{6})_1\.xml(\.gz)?")
+
+
+def open_pos_file(path):
+    """Open a .xml or .xml.gz export as a binary stream."""
+    return gzip.open(path, "rb") if path.suffix == ".gz" else open(path, "rb")
+
+
+def source_file_name(path):
+    """Name stored in bronze; the same for .xml and .xml.gz, so reloads stay idempotent."""
+    return path.name.removesuffix(".gz")
+
+
+def schema_version(xsd_path):
+    match = re.search(r"_v(\d+)\.xsd$", xsd_path.name)
+    if not match:
+        raise ValueError(f"Cannot read the schema version from {xsd_path.name}")
+    return int(match.group(1))
 
 
 def required_text(element, tag):
@@ -24,8 +51,9 @@ def required_text(element, tag):
     return value
 
 
-def parse_pos_sales(path, batch_date):
-    root = ET.parse(path).getroot()
+def parse_pos_sales(path, batch_date, xsd_version):
+    with open_pos_file(path) as pos_xml:
+        root = ET.parse(pos_xml).getroot()
     if root.tag != "data_to_vsp":
         raise ValueError(f"Unexpected XML root <{root.tag}> in {path.name}")
 
@@ -59,7 +87,7 @@ def parse_pos_sales(path, batch_date):
             ]
             rows.append(
                 (
-                    path.name,
+                    source_file_name(path),
                     len(rows) + 1,
                     batch_date,
                     store_id,
@@ -81,6 +109,7 @@ def parse_pos_sales(path, batch_date):
                     json.dumps(discount_details, ensure_ascii=False),
                     Decimal(required_text(line, "km_prots")),
                     line.findtext("tehnoloogia_tyyp"),
+                    xsd_version,
                 )
             )
 
@@ -89,9 +118,7 @@ def parse_pos_sales(path, batch_date):
     return rows
 
 
-def load_pos_file(conn, path, batch_date):
-    rows = parse_pos_sales(path, batch_date)
-
+def create_tables(conn):
     with conn, conn.cursor() as cursor:
         cursor.execute(
             """
@@ -122,8 +149,33 @@ def load_pos_file(conn, path, batch_date):
             )
             """
         )
+        # NULL marks rows loaded before XSD validation was added.
+        cursor.execute("ALTER TABLE bronze.pos_sales_line ADD COLUMN IF NOT EXISTS xsd_version smallint")
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS bronze.load_error (
+                load_error_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                src_file_name text NOT NULL,
+                dag_run_id text NOT NULL,
+                detected_at timestamptz NOT NULL DEFAULT now(),
+                xsd_version smallint NOT NULL,
+                error_stage text NOT NULL CHECK (error_stage IN ('read', 'xsd', 'content')),
+                error_count integer NOT NULL,
+                first_error text NOT NULL,
+                quarantine_path text NOT NULL
+            )
+            """
+        )
+
+
+def load_pos_file(conn, path, batch_date, xsd_version):
+    rows = parse_pos_sales(path, batch_date, xsd_version)
+
+    with conn, conn.cursor() as cursor:
         # Delete and insert together so a failed load keeps the previous rows.
-        cursor.execute("DELETE FROM bronze.pos_sales_line WHERE src_file_name = %s", (path.name,))
+        cursor.execute(
+            "DELETE FROM bronze.pos_sales_line WHERE src_file_name = %s", (source_file_name(path),)
+        )
         execute_values(
             cursor,
             """
@@ -132,7 +184,7 @@ def load_pos_file(conn, path, batch_date):
                 receipt_line_no, sale_ts, line_registered_at, has_loyalty_card,
                 product_code, sku_id, product_name, segment_code, segment_name,
                 quantity, sales_amount, regular_price, discount_amount,
-                discount_details, vat_rate, technology_type
+                discount_details, vat_rate, technology_type, xsd_version
             ) VALUES %s
             """,
             rows,
@@ -142,30 +194,131 @@ def load_pos_file(conn, path, batch_date):
     logging.info("Loaded %s sales lines from %s into bronze.pos_sales_line", len(rows), path.name)
 
 
-def load_pos_sales(params):
-    source_dir = Path(os.environ["POS_XML_DIR"])
-    requested_date = params.get("batch_date")
+def find_pos_files(source_dir, requested_date):
+    """Return (path, batch_date) pairs for .xml and .xml.gz exports."""
+    by_date = {}
+    for path in sorted(source_dir.iterdir()):
+        match = FILE_PATTERN.fullmatch(path.name)
+        if match and path.is_file():
+            batch_date = datetime.strptime(match.group(1), "%y%m%d").date()
+            by_date.setdefault(batch_date, []).append(path)
+
     if requested_date:
         batch_date = date.fromisoformat(requested_date)
-        batches = [(source_dir / f"pood_{batch_date:%y%m%d}_1.xml", batch_date)]
-    else:
-        pattern = "pood_" + "[0-9]" * 6 + "_1.xml"
-        paths = sorted(path for path in source_dir.glob(pattern) if path.is_file())
-        if not paths:
-            raise FileNotFoundError(f"No daily POS XML exports found in {source_dir}")
-        batches = [(path, datetime.strptime(path.name, "pood_%y%m%d_1.xml").date()) for path in paths]
+        by_date = {batch_date: by_date.get(batch_date, [])}
+        if not by_date[batch_date]:
+            raise FileNotFoundError(f"No POS export for {batch_date} in {source_dir}")
+    elif not by_date:
+        raise FileNotFoundError(f"No daily POS XML exports found in {source_dir}")
+
+    duplicates = [paths for paths in by_date.values() if len(paths) > 1]
+    if duplicates:
+        names = "; ".join(", ".join(path.name for path in paths) for paths in duplicates)
+        raise ValueError(f"Keep either .xml or .xml.gz for each day, not both: {names}")
+    return [(paths[0], batch_date) for batch_date, paths in sorted(by_date.items())]
+
+
+def mask_values(message):
+    """Drop values from libxml messages; a quarantined file may not be anonymised."""
+    message = re.sub(r"The value '.*?' (is|has)", r"The value <v> \1", message, flags=re.S)
+    message = re.sub(r": '.*?' is not a valid value", ": <v> is not a valid value", message, flags=re.S)
+    message = re.sub(r"key-sequence \[.*?\]", "key-sequence <v>", message, flags=re.S)
+    return re.sub(r"\{'.*?'\}", "{...}", message, flags=re.S).strip()
+
+
+def error_text(entry):
+    return f"line {entry.line}: {mask_values(entry.message)}"
+
+
+def check_pos_file(path, batch_date, schema):
+    """Return None for a valid file, otherwise (stage, list of error messages)."""
+    parser = etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False)
+    try:
+        with open_pos_file(path) as pos_xml:
+            document = etree.parse(pos_xml, parser)
+    except etree.XMLSyntaxError:
+        # parser.error_log holds only this file's errors; the exception's log can include earlier files.
+        return "read", [error_text(entry) for entry in parser.error_log]
+    except (OSError, EOFError) as error:
+        return "read", [f"{type(error).__name__}: cannot read the file"]
+
+    if not schema.validate(document):
+        return "xsd", [error_text(entry) for entry in schema.error_log if entry.level_name != "WARNING"]
+
+    # Checks the XSD cannot express.
+    root = document.getroot()
+    errors = []
+    export_date = datetime.fromisoformat(root.findtext("faili_periood_algus")).date()
+    if export_date != batch_date:
+        errors.append(f"File period starts on {export_date}, file name says {batch_date}")
+    if root.find("kassatoiming/kauba_kaive") is None:
+        errors.append("File contains no sales lines")
+    return ("content", errors) if errors else None
+
+
+def quarantine_pos_file(conn, path, run_id, xsd_version, stage, errors):
+    target_dir = Path(os.environ["POS_QUARANTINE_DIR"]) / re.sub(r"[^A-Za-z0-9_.-]", "_", run_id)
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target = target_dir / path.name
+    shutil.copy2(path, target)
+
+    with conn, conn.cursor() as cursor:
+        cursor.execute(
+            """
+            INSERT INTO bronze.load_error (
+                src_file_name, dag_run_id, xsd_version, error_stage, error_count, first_error, quarantine_path
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s)
+            """,
+            (
+                source_file_name(path), run_id, xsd_version, stage, len(errors),
+                errors[0] if errors else "Unknown error", str(target),
+            ),
+        )
+    logging.warning("Quarantined %s (%s, %s errors) to %s", path.name, stage, len(errors), target)
+
+
+def validate_pos_files(params, run_id):
+    """Validate every export; quarantine invalid files and return the valid ones for loading."""
+    xsd_path = Path(os.environ["POS_XSD_PATH"])
+    xsd_version = schema_version(xsd_path)
+    schema = etree.XMLSchema(etree.parse(str(xsd_path)))
+    batches = find_pos_files(Path(os.environ["POS_XML_DIR"]), params.get("batch_date"))
+
+    valid, quarantined = [], []
+    warehouse = PostgresHook(postgres_conn_id="warehouse_db")
+    with closing(warehouse.get_conn()) as conn:
+        create_tables(conn)
+        for path, batch_date in batches:
+            problem = check_pos_file(path, batch_date, schema)
+            if problem:
+                quarantine_pos_file(conn, path, run_id, xsd_version, *problem)
+                quarantined.append(path.name)
+            else:
+                valid.append([str(path), batch_date.isoformat(), xsd_version])
+
+    logging.info("%s of %s POS files passed %s", len(valid), len(batches), xsd_path.name)
+    if quarantined:
+        logging.warning("%s file(s) quarantined, see bronze.load_error: %s", len(quarantined), ", ".join(quarantined))
+    return valid
+
+
+def load_pos_sales(ti):
+    valid = ti.xcom_pull(task_ids="validate_files") or []
+    if not valid:
+        logging.warning("No valid POS files to load")
+        return
 
     warehouse = PostgresHook(postgres_conn_id="warehouse_db")
     with closing(warehouse.get_conn()) as conn:
-        for path, batch_date in batches:
-            load_pos_file(conn, path, batch_date)
+        for path, batch_date, xsd_version in valid:
+            load_pos_file(conn, Path(path), date.fromisoformat(batch_date), xsd_version)
 
-    logging.info("Loaded %s POS XML files", len(batches))
+    logging.info("Loaded %s POS XML files", len(valid))
 
 
 with DAG(
     dag_id="load_pos_sales",
-    description="Load all available anonymized POS exports or one selected day into PostgreSQL.",
+    description="Validate POS exports against the XSD, quarantine invalid files and load the rest.",
     schedule=None,
     start_date=pendulum.datetime(2026, 11, 1, tz="Europe/Tallinn"),
     catchup=False,
@@ -181,4 +334,7 @@ with DAG(
     },
     tags=["project2", "pos"],
 ) as dag:
-    PythonOperator(task_id="load_sales_lines", python_callable=load_pos_sales)
+    validate_files = PythonOperator(task_id="validate_files", python_callable=validate_pos_files)
+    load_sales_lines = PythonOperator(task_id="load_sales_lines", python_callable=load_pos_sales)
+
+    validate_files >> load_sales_lines
