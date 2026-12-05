@@ -58,9 +58,11 @@ The following addresses use the defaults from [.env.example](.env.example).
 | Airflow web UI | `airflow-webserver:8080` | [localhost:8080](http://localhost:8080) | `AIRFLOW_WEB_PORT`, `AIRFLOW_ADMIN_*` |
 | Warehouse PostgreSQL | `warehouse-db:5432` | `localhost:5434` | `WAREHOUSE_HOST_PORT`, `WAREHOUSE_DB_*` |
 | Airflow metadata PostgreSQL | `airflow-db:5432` | `localhost:5435` | `AIRFLOW_DB_PORT`, `AIRFLOW_DB_*` |
-| pgAdmin (optional) | `pgadmin:80` | [localhost:5051](http://localhost:5051) | `PGADMIN_PORT`, `PGADMIN_EMAIL`, `PGADMIN_PASSWORD` |
+| pgAdmin (optional, not in docker run config) | `pgadmin:80` | [localhost:5051](http://localhost:5051) | `PGADMIN_PORT`, `PGADMIN_EMAIL`, `PGADMIN_PASSWORD` |
 
-If the course practice already uses a host port, change the relevant port in
+Starting pgAdmin is listed below.
+
+If a host port listed above is already in use, change the corresponding port variable in
 `.env`. The internal Compose addresses stay the same. Use URL-safe database
 credentials because Airflow uses them in connection URLs. The PostgreSQL user
 and database settings apply when the named volumes are first initialized.
@@ -96,7 +98,7 @@ date such as `2026-11-03` to load one day. The DAG has two tasks:
 1. **`validate_files`** checks each file against the data contract
    [`schemas/vsp_sales_v2.xsd`](schemas/vsp_sales_v2.xsd): structure, data types,
    code lists (VAT rates, payment methods, till types, discount categories) and
-   the anonymised formats (pseudonymised loyalty card, zeroed GLN, hashed
+   the anonymised formats (pseudonymised loyalty card, zeroed GLN (Global Location Number), hashed
    campaign codes). It also checks that the date inside the file matches the file
    name and that the file has sales lines. An invalid file is copied to the
    quarantine folder and logged in `bronze.load_error` (with values masked out of
@@ -139,6 +141,8 @@ The workflow was successfully executed for `2026-11-30`. The dbt task completed 
 
 The workflow was rerun for `2026-11-30` to check repeatability. Before and after the rerun, daily aggregates from `dw.fact_sales` were exported for November 1–30. All 30 rows matched exactly across sales-line counts, distinct receipt counts, total quantities, sales amounts and discounts. The selected day retained 8,800 sales lines, 1,632 receipts and €21,658.35 in sales. This verifies that the rerun preserved these sales aggregates across the loaded month.
 
+Wait for all ingestion DAGs to finish successfully before running another.
+
 ![Successful daily warehouse workflow](docs/images/daily-warehouse-success.png)
 
 ![Successful dbt build and test summary](docs/images/dbt-build-success.png)
@@ -168,6 +172,12 @@ With all 30 November exports loaded, expect **295,476** lines, **30** days,
 `2026-11-01` as the first date, and `2026-11-30` as the last date.
 `bronze.pos_payment_line` should have **53,429** rows and `bronze.weather_hourly`
 **2,976** rows.
+
+```sql
+SELECT
+    (SELECT COUNT(*) FROM bronze.pos_payment_line) AS payment_rows,
+    (SELECT COUNT(*) FROM bronze.weather_hourly) AS weather_rows;
+```
 
 ## Build the warehouse with dbt
 
@@ -275,8 +285,9 @@ Output files:
 - [Sales by weather](docs/results/sales_by_weather.csv)
 
 These results were obtained from the updated SQL analyses in `dbt_project/analyses`.
+There are demo SQL queries for viewing these at: `project2/sql/04_demo_queries.sql`
 
-To use the standalone dbt container from the course practice, enable the optional
+To use the standalone dbt container, enable the optional
 `dbt-cli` profile and run dbt there with the same warehouse profile.
 
 ```sh
@@ -300,4 +311,7 @@ retain the loaded data for the next startup.
 # AI usage links
 
 Hannes - https://chatgpt.com/share/6b11cc9a-4310-83ed-b037-c879232a11cb
-Robert - https://chatgpt.com/share/6b141bfd-bd58-83eb-b804-aabcab5c740e 
+
+Robert - https://chatgpt.com/share/6b141bfd-bd58-83eb-b804-aabcab5c740e
+
+Priit - https://claude.ai/share/a0e87665-3436-45ba-9f96-e43b4fae22b9
