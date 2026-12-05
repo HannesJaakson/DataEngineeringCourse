@@ -1,0 +1,633 @@
+segment_code,segment_name,total_sales_eur
+10060301,Köögivili,15831.53
+20380301,Kommikarbid,15821.54
+20280201,Kodum.hele lahja,13499.24
+20310101,Energiajoogid,10373.26
+10080302,Piim,10208.40
+10230504,Majoneesiga salatid paki,10100.86
+10230508,Muu kulinaaria,10045.56
+10230505,Vormiroad kaalu,8783.33
+10140901,Jahutatud maitsestamata,8642.83
+10120203,Harilikud juustud viilu,8174.55
+10231002,Suupisted ja snäkid,8173.54
+20350103,Kohvioad,8132.36
+10100201,Kanamunad,7491.88
+10090401,Kohukesed,7337.95
+10200102,"Jahutatud fileed, kettad",7297.70
+10250302,Plaadikoogid pakitud,6937.31
+10140603,Seguhakkliha,6877.55
+10030203,Eksootilised puuviljad,6748.56
+20310301,Koolajoogid,6738.25
+20410101,Kartulikrõpsud,6664.10
+20390201,Kuivküpsised,6658.24
+20260602,Viin maitsestamata,6525.79
+20400201,piimašokolaad,6467.17
+10030206,Tsitrusviljad,5926.89
+20310403,Muud limonaadid,5897.61
+20270201,Valge vahuvein,5802.59
+122010101,Pandipakend,5765.10
+10250602,Soolased pirukad tüki,5343.93
+20300101,Gas. maitsestamata,5330.19
+20600409,Toidulisandid,5018.08
+20400101,Šokolaadibatoonid,5003.68
+10030207,Viinamarjad,4966.16
+10161105,"Jahutatud kotletid, liha",4912.27
+10230501,Toorsalatid kaalu,4547.58
+20290101,Gin Long Drink,4453.41
+10231001,Peolauavaagnad,4363.63
+20280202,Import hele lahja,4291.90
+10090101,Hapukoor,4275.82
+20610101,Konservid kassidele,4259.84
+10060304,Roheline maitseköögivili,4228.23
+10250101,Kohupiimatordid,4205.69
+20380206,šokolaadikommid,4170.09
+20380213,Kummikommid,4154.82
+10160304,Snäkkvorstikesed pakitud,4136.93
+10030202,Banaan,4118.91
+10140101,Tükeldatud sealiha,3844.37
+20440202,Harilik või,3748.41
+10120205,Harilikud juustud pakitu,3670.56
+20580201,Idamaine toit,3634.87
+10030205,"Pirnid, õunad",3593.00
+10090201,Kodujuust,3578.44
+10250705,Magusad saiakesed tüki,3536.59
+20260304,Ürdiliköör,3507.50
+10240305,Röstisaiad,3491.25
+10160102,Viiner pakitud,3477.79
+20350101,Filterkohv,3377.55
+10050101,Töötlemata kartul,3298.44
+20260203,Konjak,3284.07
+10240104,Koorikleivad,3250.62
+10230502,Toorsalatid pakitud,3224.91
+10150301,Pelmeenid,3219.71
+10250607,Pizzad kaalu,3182.87
+10240101,Rukkileivad,3091.07
+10110201,Perejäätis ( 240- 399g),2998.28
+10090801,Kohvikoor,2987.61
+10030101,Marjad,2980.41
+20300102,Gas. erimaitseline,2949.21
+10230506,Vormiroad pakitud,2943.69
+20580101,Mehhiko toit Taco,2865.32
+20600411,Energia-ja spordibatooni,2807.31
+10230104,Küpsetatud ja grillitud,2723.83
+10250303,Väikekoogid. Rõngaskoogi,2709.34
+10160803,Täissuitsuvorst pakitud,2708.03
+10140601,Seahakkliha,2697.26
+20300203,Vitamiiniveed,2686.99
+10080102,Keefir,2682.70
+10020101,Külmutatud marjad,2635.39
+20310102,Spordijoogid,2623.30
+10240402,Jahutatud taignatooted,2616.65
+10090202,Lisandiga kodujuust,2614.19
+10120207,Juustusnäkid,2580.00
+10090504,Harilikud kohupiimakreem,2478.68
+10240403,Külmutatud taignatooted,2463.01
+10230303,"Pannkoogid, sõrnikud",2446.76
+20380102,Drazee pakitud,2444.11
+10230509,Vegantooted,2433.60
+20300201,Maitsestamata,2420.52
+10120301,Sulatatud juust,2346.79
+20390202,Täidisega küpsised,2322.18
+10120107,Riivjuustud,2318.51
+10160403,Keeduvorst pakitud,2313.48
+10090803,Vahukoor,2312.49
+20260402,Tume rumm,2307.32
+20570302,Harilik majonees,2267.77
+10110305,Pulgajäätis,2250.09
+10140902,Maitsestatud kana,2217.95
+10140102,Marineeritud ja maitsest,2209.08
+10161203,Verivorstid pakitud,2204.08
+20270410,Itaalia punane,2196.38
+10161103,Sült,2174.81
+10010105,Friikartul,2069.31
+20400202,Tume šokolaad,2051.17
+10140905,Saslõkk kanalihast,2027.45
+20420203,Harilik pähkel,2020.66
+20540301,Lihaga supid,2011.95
+10140201,Tükeldatud veiseliha,2003.03
+20530101,Kiirroad,1996.97
+20480101,Lisanditega helbed,1982.75
+10250102,Vahukooretordid,1947.79
+20290102,Muu kokteil,1946.38
+10040101,Jahutust vajavad mahlad,1908.36
+20270407,"Hispaania, Portugal puna",1886.37
+10120101,Delikatessjuustud,1885.86
+10090303,Kohupiimapasta,1883.80
+20320502,Segumahlad,1872.99
+10130201,Maitsestamata jogurt,1871.26
+10160902,Toorsuitsu sink viilutat,1865.98
+10160920,Linnulihasink viilu,1847.30
+10130102,Jogurtijoogid,1828.58
+20260202,Brändi,1822.50
+20420101,Puuviljad,1811.42
+20270307,"Hispaania, Portugal valg",1803.41
+20510101,Harilikud makaronid,1791.94
+10060302,Töödeldud köögivili,1791.06
+10060101,Eksootilised köögiviljad,1791.00
+20260101,Importdzinn,1789.84
+10160905,Seasink suitsu-keedu vii,1780.88
+10231004,Võileivatordid,1770.82
+10130303,Piimajogurt  kuni 250 g,1766.08
+20270309,Saksamaa valge,1737.84
+10250706,Magusad saiakesed pakitu,1736.85
+20310103,Energiaveed,1729.14
+10160302,Grillvorstikesed pakitud,1693.94
+20310805,Alkoholivabad heledad õl,1668.17
+10060202,Töötlemata juurvili,1637.97
+10030201,"Arbuus, melon",1634.05
+20370102,Harilik näts,1633.65
+10161001,Pasteet,1607.91
+10090602,Harilikud pudingud,1589.24
+10130302,Koorejogurt,1565.35
+20400204,Üllatusmunad. Šokolaadif,1563.59
+10240102,Teraleivad,1560.45
+10110302,Tuutu,1560.24
+10240307,Kuklid,1558.05
+10230507,Magusroad,1547.98
+20600406,"Taimsed piimad, muud joo",1541.85
+20280101,Kodumaine tume,1541.25
+10240301,Lauasaiad,1531.98
+20320101,Apelsinimahl,1531.45
+20470102,Keedised,1531.08
+10250104,Shokolaaditordid,1523.25
+20260704,šotimaa,1515.91
+20450201,Kurgid,1497.46
+20600410,Spordijoogipulbrid,1489.32
+20260102,Kodumaine dzinn,1484.67
+10240201,Näkileivad,1479.05
+20270310,Itaalia valge,1470.81
+10130101,Joogijogurt,1441.01
+20610102,Kuivtoit kassidele,1429.37
+20260401,Hele rumm,1429.07
+20480302,Harilik puder,1411.22
+10161104,Pizzakate,1401.76
+10230302,Külmutatud pizzad,1399.66
+20420202,Soolapähklid,1397.60
+20420102,Puuviljasegud,1394.76
+20380405,Muud maiustused,1359.99
+10160908,Karbonaadisink viilu,1353.51
+10231005,Määrded,1352.77
+10090302,Harilik kohupiim,1350.06
+20610202,Konservid koertele,1334.09
+10250502,Magusad küpsised,1316.68
+20600301,"Vitamiinid, glükoosidrop",1309.02
+10190106,Soola heeringas pakitud,1307.47
+20320503,Eksootilised mahlad,1299.83
+10140903,Maitsestatud filee,1295.42
+10250107,Biskviit-kreemitordid,1288.93
+20430304,Erimaitselised Taimeõlid,1281.72
+10160911,"Ribi, peekon viilu",1281.31
+10140103,Marineeritud ja maitsest,1280.51
+20560101,Maitseainesegud,1277.15
+20290201,Siider,1271.78
+20430302,Oliiviõli,1270.51
+20570201,Harilik ketsup,1244.47
+20360301,Puuviljatee pakitud,1229.33
+10090301,Lisandiga kohupiim,1226.95
+20270202,"Punane, roosa vahuvein",1213.61
+10010201,Köögiviljasegud. Supiseg,1211.73
+10250702,Soolased saiakesed  tüki,1203.13
+20470302,Tavaline mesi,1193.31
+10110202,Perejäätis ( 400-800g),1192.47
+10120302,Määrdetoorjuustud,1191.09
+10080303,Vähese laktoosisisalduse,1189.18
+20600405,Muud tervisetooted,1170.09
+10060303,Maitseköögivili,1160.77
+10240105,Rahvusleivad,1155.93
+10160703,Toorsuitsuvorst pakitud,1148.52
+20360202,Muu eritee,1145.18
+20270408,Prantsuse punane,1141.70
+10160306,Toored grillvorstid paki,1136.10
+20450102,Praekapsad,1134.90
+10161102,Suitsutatud linnuliha,1123.87
+20350202,Erikohv ja erioad,1119.26
+20470201,Kreemid,1112.16
+20310801,Alkoholivabad vahuveinid,1110.19
+10120108,Toorjuust,1080.00
+10070202,Kissellid kohupiimaga,1060.55
+20410102,Maisikrõpsud,1051.81
+20610203,Maiustused koertele,1046.96
+10140904,"Maitsestatud koivad, tii",1006.36
+10240501,Kringlid,999.31
+10240306,Sepikud,992.43
+20310601,Toonik,990.29
+20480202,Röstitud müslid,988.24
+20410103,Snäksid,981.31
+10140602,"Veise, vasika,  lamba,",971.56
+20480401,Müslibatoonid,970.66
+20310701,Jääteed,970.40
+10130304,Piimajogurt 251 - 500 g,960.01
+10230503,Majoneesiga salatid kaal,954.95
+10140104,"Šašlõkk sealihast, lamba",952.53
+10160402,Keeduvorst viilu,942.68
+20310402,Sidrunilimonaadid,933.58
+20260702,Iirimaa,931.84
+20310401,Apelsinilimonaadid,918.75
+20530201,Harilikud road,912.14
+20420201,Seemned,905.62
+10180201,Krabipulgad surimimaitse,904.57
+20550103,Muud kaunistused,903.84
+10250603,Soolased pirukad pakitud,901.73
+20610103,Maiustused kassidele,884.76
+10240103,Peenleivad,883.83
+20260601,Maitsestatud viin,883.57
+10120104,Valgehallitusjuustud,879.35
+20390101,Kõrsikud. Rõngikud,873.94
+10160906,Seasink suitsu-keedu pak,872.26
+20380211,Nätsukommid,871.24
+20590302,Puuviljapüreed imikutele,865.42
+10190204,Suitsu forell pakitud,865.33
+20330201,Siirup,861.84
+10140701,"Pihvid, kotletid, biifst",860.95
+10150302,Frikadellid,855.34
+10240503,Stritslid,844.24
+20610201,Kuivtoit koertele,835.93
+20320402,Muud marjamahlad,835.53
+10160602,Salaamivorst viilu,826.10
+10160912,"Ribi, peekon pakitud",814.79
+20570105,Tomatikaste,797.96
+20390102,Kreekerid,796.06
+10090103,Dipikastmed,792.93
+20270502,Punane puuviljavein,792.77
+20310201,Kali,790.00
+10160503,Poolsuitsuvorst pakitud,784.91
+10250108,Sefiiritordid,776.15
+20260701,Ameerika,746.41
+10230901,Võileivad,741.94
+20560201,Pipralised,713.85
+10190102,Soola lõhe pakitud,696.85
+20570104,Salatikaste,693.24
+20380201,Batoonikommid,692.63
+10120103,Sinihallitusjuustud,682.11
+10120106,Mozzarella,672.27
+20570301,Lahja majonees,671.68
+20410201,Popcornid,668.95
+10230201,Praetud ja grillitud lin,666.72
+10060201,Töödeldud juurvili,662.44
+20500101,Kotiriis,650.53
+10160401,Keeduvorst kaalu,648.36
+20300202,Erimaitseline,647.27
+20320501,Multinektarid,640.66
+20570203,Tomatipasta,639.46
+20590301,Imikute pudrud,638.68
+10120102,Feta juustud,634.63
+10230801,Valmistoidu portsjonid,627.93
+10160202,Sardell pakitud,625.59
+10110303,Erikujuline (snäkijäätis,615.92
+20380501,Alkoholisisaldusega komm,610.91
+20590101,Piimasegud vastsündinute,598.58
+20490208,Tatar,585.42
+10020201,Külmutatud puuvili,583.02
+10240202,Galetid,576.34
+20600504,Muud vahendid,576.23
+20570106,Muud kastmed,575.60
+10161101,Suitsuliha,575.33
+10120204,Väherasvased ehk Light j,572.28
+10110301,Tops,565.33
+20490101,Nisujahu,561.82
+20260302,Marjaliköör,561.33
+20270308,Prantsuse valge,560.80
+20570101,Majoneesikaste,560.42
+20380209,Pulgakommid,557.82
+10160802,Täissuitsuvorst viilu,556.49
+20590303,Köögiviljapüreed imikute,553.81
+20310806,Alkoholivabad siidrid,553.57
+20500201,Pakiriis,551.07
+10220102,Krevetid kooritud,549.27
+10160909,Karbonaadisink pakitud,545.95
+10240302,Magusad saiad,545.49
+10160603,Salaamivorst pakitud,542.21
+10210501,Kalamari,540.37
+20320701,Kõrrejook,539.53
+20270415,Gruusia punane,535.31
+20450505,Oad,534.47
+20450509,Tomatid,534.10
+20380203,Karamellid,530.76
+20350301,Lahustuv kohv,527.96
+10140105,"Ribi marineeritud, maits",526.83
+10190305,"Marineeritud räim, kilu",524.98
+10180106,"Fileed, palad paneeritud",524.37
+10010101,Köögivili,519.24
+20390204,Vahvlid,518.24
+20560301,Harilik sool,516.99
+20590102,Jätkupiimasegud imikutel,511.43
+10060401,Värsked seened,509.62
+20330101,Mahlakontsentraadid,498.04
+10250110,Napoleoni+liivat.,491.61
+20400203,Valge šokolaad,491.28
+20350102,Kannukohv,478.84
+10230101,"Jahutatud kotletid, liha",472.19
+20350302,Lahust.kohvijook,467.56
+20360201,Roheline tee,464.84
+20370201,Drazeed,460.10
+10210206,Sprotid õlis,455.88
+20540302,Lihata supid,444.04
+20600502,"Aerosoolid, pihustid, ti",443.64
+20560203,Muud maitseained,443.18
+20440102,Harilik margariin,443.09
+10180102,Kalapulgad pakitud,440.90
+10190104,Soola Forell pakitud,440.87
+20520201,Eriotstarbeline suhkur,440.17
+20370202,Köhakommid,439.00
+20550201,Küpsetussegud,438.63
+20560202,Küpsetusmaitseained,434.58
+20260301,Kreemiliköör,433.99
+10190202,Suitsu lõhe pakitud,432.02
+10110304,Mahlajäätis,430.44
+20340102,Lahust.kakao,424.74
+20490102,Teised jahud,423.69
+20380401,"Halvaa, serbett",416.36
+10110203,Perejäätis ( 801-5000g),409.73
+20270404,Austraalia punane,401.21
+10160917,Veisesink viilu,400.98
+10190108,"Soola räim, kilu pakitud",400.74
+20450501,Herned,400.03
+10240106,Röstileivad,392.15
+10190201,Suitsu lõhe kaalu,385.39
+20380205,Marmelaad,381.06
+10250401,Kohupiimarullid,377.30
+10120401,Pehmed viilujuustud,374.00
+10080201,Maitsestatud piimad,370.97
+20510201,Harilikud spagetid,367.96
+10230903,Hamburgerid ja hot-dogid,366.39
+20280102,Import tume,366.38
+20320601,õunamahlad,365.77
+10250201,Keeksid,363.80
+20450506,Oliivid,363.74
+20610301,Toidud ja maiust. Lindud,358.02
+10090701,Kondenspiim. Kondiitrikr,357.46
+20450101,Mulgikapsad,354.09
+20270302,Tsiili valge,353.10
+20380210,Vahukommid,346.91
+10150105,Külmutatud subproduktid,333.82
+10120109,Sojajuustud,333.61
+20320301,Tomatimahl,332.69
+20450510,Teised köögiviljad,328.02
+10140802,Subproduktid,323.16
+20480402,Toor - ja muud batoonid,321.48
+20270304,Austraalia valge,319.03
+20310807,Muud alkoholivabad joogi,317.16
+20270306,Uus-Meremaa valge,316.64
+10090102,Väherasvane hapukoor,315.07
+10210102,Tuunikala naturaalne,315.01
+20380202,Iirised,314.26
+20450402,Segusalatid,313.89
+10220201,Marineeritud rannakarbid,306.54
+20360102,Must pakitee erimaitseli,305.53
+20270305,Lõuna-Aafrika valge,302.46
+10110401,Tühi vahvlitops. Jääkuub,288.64
+20520101,Peensuhkur,284.67
+10161201,Verikäkid,281.65
+10120501,Suitsujuustud,279.93
+10190501,Kuivatatud kala,278.91
+10190309,Marineeritud muu kala pa,278.58
+10190303,Marineeritud heeringas p,278.04
+10130305,Piimajogurt  üle 500 g,277.62
+10010102,Kaunviljad,271.96
+10190307,"Marineeritud räim, kilu",270.86
+10250501,Soolased küpsised,266.76
+10200101,Jahutatud terved kalad,263.26
+20380212,Mänguasjaga kommid,262.97
+10220203,"Marineeritud angerjas, s",261.25
+10080101,Hapupiim,257.96
+10230604,Lisandid pakitud,256.71
+20390203,Präänikud,252.68
+10190211,Suitsutatud muu kala kaa,249.09
+10120201,Harilikud juustud kaalu,243.99
+20320202,"Ploomi, kirsi",243.46
+10250606,Magusad pirukad pakitud,242.28
+10170103,Sealihakonservid,241.91
+20260303,Tsitruselised,241.28
+20420103,Rosinad,239.74
+20360101,Must pakitee,238.14
+10230902,Wrapid,234.45
+20560302,Lisandiga soolad,232.59
+20600408,"Saiad, leivad, kuklid",230.91
+20380404,Sefiir,229.41
+20540101,Puljongikuubikud,228.51
+10070201,Kissellid,223.36
+10250402,Kreemirullid,223.30
+20570401,Sinep kange vedel,221.51
+20380402,Martsipan,218.52
+10160921,Linnulihasink pakitud,218.15
+20560501,Harilik äädikas,217.53
+20590503,Muud snäkid väikelastele,216.97
+20380207,Koorekommid,211.28
+10170106,Segukonservid,210.84
+10210205,Tuunikala õlis,209.05
+10141001,Jahutatud maitsestamata,207.58
+20440101,Lahja margariin,202.76
+20450202,Kurgisalatid,201.74
+10250605,Magusad pirukad tüki,199.67
+20450503,Mais,199.62
+20590502,Krõpsud väikelastele,199.21
+10160914,Rulaadid viilu,196.31
+10230105,Suitsuliha,192.05
+10030204,Luuviljad,191.49
+20310404,Laste vahujoogid,182.05
+10170104,Veiselihakonservid,179.93
+20450504,Maitseköögiviljad,178.39
+10160702,Toorsuitsuvorst viilu,177.76
+20270311,Kesk-Euroopa valge (Kree,176.80
+20570402,Sinep mahe vedel,176.73
+10140803,Pekk,174.62
+20530301,Kartulipuder,174.55
+10060305,Idud,174.19
+20560204,Kuivatatud maitsetaimed,173.11
+10210303,Kilud kastmes,171.88
+20260501,Tequila,170.74
+10210304,Tuunikala kastmes,170.48
+20610204,"Puruluud, kondikesed",168.69
+20320401,Viinamarjamahl,168.50
+10200203,"Külmutatud fileed, ketta",166.52
+10220101,Mereannid külmutatud,165.93
+20280301,Kodumaine kange hele,164.67
+20510301,Lasagne,163.64
+10160502,Poolsuitsuvorst viilu,163.38
+20520103,Suhkrusiirup,162.62
+20410301,Krõpsukastmed,160.37
+20270402,Tsiili punane,157.60
+20480301,Maitsestatud pudrud,155.60
+10080301,Väherasvane piim,152.06
+20540201,Kiirpakisupp,151.11
+10220103,Krevetid koorimata,149.94
+10161003,Võided,148.49
+20550101,Dessertkastmed,146.92
+10240303,Terasaiad,145.07
+20550502,Riivsai,143.61
+20320201,"Aprikoosi, virsiku mahla",140.18
+20540401,Kastmed,139.61
+10210502,Muud delikatesskonservid,138.67
+10190302,Marineeritud heeringas v,138.20
+10080103,Pett,137.90
+20600412,"Salvid, kreemid, õlid",135.88
+10210307,Muud kalad kastmes,134.75
+20460102,Kirsikompotid,134.45
+20560502,Veiniäädikas,134.02
+20480102,Maisihelbed,132.00
+10190304,Marineeritud heeringas k,131.12
+10190103,Soola Forell kaalu,130.10
+10240203,Kuivikud,129.77
+10140401,Lambaliha,125.10
+10230301,Jahutatud pizzad,123.76
+20600501,Köhasiirupid jms.,123.55
+20460202,Ananassitükid,123.44
+20270403,Argentiina punane,121.20
+20440201,Määrdevõi,120.84
+20560401,Essentsid,119.10
+20270101,Vermut,115.71
+20550302,Pärm,113.79
+20520301,Küpsetamiseks,112.05
+20270405,Lõuna-Aafrika punane,112.01
+20310802,Alkoholivabad valged vei,110.64
+10180202,Krabinuudlid surimimaits,108.15
+20490203,Kaunviljad,104.11
+20470301,Lisanditega mesi,102.90
+10100101,Vutimunad,102.71
+20420104,"Puuvilja,köögivilja krõp",102.14
+20310803,Alkoholivabad punased ve,101.49
+10240502,Pärjad,101.24
+10210308,Kalapasteedid,100.45
+20610302,Toidud ja maiust. närili,98.53
+20610304,Toidud teistele loomadel,97.77
+10160303,Snäkkvorstikesed kaalu,97.28
+20350201,Kofeiinivaba,96.08
+20340101,Pulberkakao,95.78
+10170105,Linnulihakonservid,95.11
+10170101,Maksapasteet,94.86
+20450508,seened,92.08
+10120105,Sini - valge hallitusjuu,91.40
+20380208,Lagritsad,90.27
+10180203,Muud surimi tooted,90.16
+20590201,Joogid imikutele,89.95
+10161002,Maksavorst,89.92
+20370101,Mullinäts,89.90
+20490204,Kruubid,89.84
+10070101,Tarretised,88.73
+20600403,Kommid,88.45
+20270401,USA punane,87.82
+10250703,Soolased saiakesed pakit,87.72
+10140501,Ulukiliha ja muu liha,87.45
+20320302,Muu köögivilja,87.10
+20270501,Valge puuviljavein,86.97
+20320102,"Greibi, mandarini, sidru",86.50
+20360103,Must purutee,82.44
+20460204,Virsikukompotid,82.31
+20450502,Köögiviljaassortiid,81.96
+20450401,Letcho,81.84
+10190209,Suitsu skumbria kaalu,81.63
+20430303,Päevalilleõli,81.22
+10140801,Süldi ja supikogud,80.71
+20600407,Taimsed koored jms,79.54
+20490205,Manna,78.55
+20600404,Küpsised,77.68
+20570202,Erimaitseline ketsup,77.16
+20460201,Ananassirõngad,76.88
+10190210,Suitsu skumbria pakitud,76.31
+10150303,"Külmutatud  kotletid, li",75.08
+20560503,õunaäädikas,73.95
+10250305,"Kauasäilivad koogid, muf",73.75
+20600413,Desinfitseerimisvahendid,73.60
+10210302,Räimed  kastmes,72.44
+20270316,Ida-Euroopa valge,72.17
+20490207,Tangud,70.16
+20550501,Zelatiin,68.70
+20490103,Tärklis,68.66
+20270409,Saksamaa punane,68.59
+10230803,Supid pakendatud,68.52
+10210203,Sardiinid õlis,67.05
+20540102,Puljongipulbrid,66.79
+10141002,Maitsestatud kalkuniliha,66.20
+10230701,Külmutatud lastetoit,65.43
+10210101,Lõhe naturaalne,65.36
+10160915,Rulaadid pakitud,64.90
+20350303,Lahustuvad erikohvid-joo,64.30
+20450507,Piprad,63.85
+10160910,"Ribi, peekon kaalu",63.01
+20510102,Munaga makaronid,62.39
+10231003,Valmistoidu tordid,59.95
+20270315,Gruusia valge,59.71
+20590501,Küpsised väikelastele,57.24
+20270303,Argentiina valge,57.17
+20550403,Mannavaht,52.97
+10150201,Külmutatud kanaliha,51.60
+10250106,Puuviljatordid,51.28
+10250113,Tordipõhjad,50.69
+20550303,Sooda,50.35
+10230403,Verivorstid pakitud,47.44
+20260705,Muud viskid,47.37
+20520102,Tükisuhkur,45.95
+20360401,Lahustuv tee,44.06
+10210306,Skumbria kastmes,43.79
+10150104,Külmutatud süldi ja supi,43.18
+10160913,Rulaadid kaalu,42.49
+20430201,Loomsed rasvad,42.48
+20590305,Köögiviljapüreed väikela,42.42
+10120206,Väherasvased ehk Light j,42.33
+20270102,"Sherry, madeira, portvei",41.19
+20520302,Tabletid,40.11
+20260703,Kanada,39.98
+10210204,Skumbria õlis,39.50
+10190212,Suitsutatud muu kala pak,38.95
+20550301,Küpsetuspulber,38.73
+20490201,Hirss,38.02
+20550401,Kissell,37.89
+20310804,Alkoholivabad tumedad õl,36.38
+20430101,Marg. tahke,35.88
+10200201,Külmutatud terved kalad,35.42
+10160301,Grillvorstikesed kaalu,33.62
+20570102,Marinaadkaste,32.75
+20470101,Marmelaadid,31.92
+20610205,Vorstid,31.77
+10250304,Korvikesed,31.71
+20540202,Harilikud pakisupp,28.76
+20260503,Bitterid,28.34
+10210404,"Vürtsikilud, räimed",28.34
+20490206,Kliid,28.15
+10180104,Kalaburgerid pakitud,27.36
+10220301,"Suitsutatud angerjas, pa",26.95
+10060402,Soolaseened,25.96
+10190310,Marineeritud muu kala pu,25.45
+10190301,Marineeritud heeringas k,25.43
+20270406,Uus-Meremaa punane,23.48
+20550405,Tarretis,23.05
+20270416,Ida-Euroopa punane,22.97
+10110101,Jäätisetort,22.95
+10240401,Pizzapõhjad,22.68
+10210207,Muud kalad õlis,22.16
+20330301,Joogipulbrid,21.98
+20310901,Kohvijoogid,20.93
+20270203,Alkoholivaba vahuvein,20.44
+10010103,juurvili,17.30
+10210403,Soolaheeringas,16.72
+10090601,Lisandiga pudingud,16.51
+10190206,Suitsu heeringas pakitud,16.49
+20460206,Puuviljakokteilid,16.25
+10150203,Külmutatud muud linnud,15.99
+10210305,Sardiinid  kastmes,15.75
+20460205,Eksootilised kompotid,15.15
+10190110,Soolatud muu kala pakit,14.53
+20280302,Import kange hele,11.84
+10150103,Külmutatud hakkliha,11.38
+20590401,Teed imikutele ja imetav,11.38
+20270301,USA valge,10.99
+10230602,Kastmed pakitud,10.97
+10190401,Praetud kala kaalu,10.62
+20460103,Ploomikompotid,10.36
+10010104,seened,10.25
+10200204,"Külmutatud supikogud, ha",10.25
+20360302,Puuviljatee lahtine,9.58
+10240304,Pikad saiad,9.26
+20550402,Kreem,9.24
+10190402,Praetud kala pakitud,8.79
+20510302,Cannelloni,8.00
+20460203,Aprikoosikompotid,7.98
+10210103,Muud naturaalsed,5.68
+20600201,Sojatooted,4.60
+10250503,Vahvlilehed,4.52
+10210301,Heeringas kastmes,3.98
+20570103,Sojakaste,3.15
+20610303,Toidud kaladele,2.95
+10170102,Lihapasteet,2.32
+20460101,Maasikakompotid,1.79
+20460104,Pirnikompotid,1.15

@@ -20,7 +20,7 @@ the course's `04_dbt` practice.
 | **2.1 Data ingestion** | Two sources: daily POS XML files (`load_pos_sales`) and hourly weather from the Environment Agency API (`load_weather_hourly`). Both take date parameters and are idempotent (each file or day is replaced in one transaction). POS files are validated against an XSD before loading; invalid files are quarantined. | – |
 | **2.2 Data storage** | PostgreSQL with separate `bronze`, `silver` and `dw` schemas. Facts are incremental by day. | – |
 | **2.3 Transformation** | dbt builds 4 silver views, 4 facts and 7 dimensions, a product snapshot (SCD2) and 4 seeds. 80 tests; every model and column is documented in YAML. A clean run from empty volumes passes all of them. | – |
-| **2.4 Orchestration** | Ingestion DAGs run in Airflow; dbt runs from the command line inside the scheduler. | Run the daily dbt snapshot and build from Airflow after ingestion. |
+| **2.4 Orchestration** | `daily_warehouse` runs POS validation, POS loading, weather loading and `dbt build` sequentially for a required `batch_date`. A complete run passed all 80 dbt data tests with no warnings or errors. | – |
 
 ## Start the stack
 
@@ -72,7 +72,7 @@ and database settings apply when the named volumes are first initialized.
 
    ```sh
    docker compose exec airflow-scheduler airflow dags reserialize
-   for dag in project2_smoke_test load_pos_sales load_weather_hourly; do
+   for dag in project2_smoke_test load_pos_sales load_weather_hourly daily_warehouse; do
      docker compose exec airflow-scheduler airflow dags unpause $dag
    done
    ```
@@ -125,6 +125,23 @@ precipitation, wind speed and relative humidity. Parameters are the station
 day is requested, checked and replaced in `bronze.weather_hourly` in one
 transaction. Missing hours are loaded with a warning and reported later by a dbt
 test. The API publishes a day's data the next morning.
+
+### Daily warehouse workflow
+
+The `daily_warehouse` DAG refreshes the warehouse for one sales date. Trigger it manually in Airflow and supply `batch_date` in `YYYY-MM-DD` format. The tasks run sequentially.
+
+1. `validate_files` validates the selected POS export against the XSD. Invalid input is quarantined and logged. The daily workflow fails if no valid file remains.
+2. `load_pos_data` loads sales and payments into Bronze. Existing records for the file are replaced within one transaction.
+3. `load_weather_data` loads Tartu-Tõravere observations for the preceding UTC date and the selected date, covering the full Tallinn sales day. Failed requests can retry up to three times at five-minute intervals.
+4. `build_warehouse` runs `dbt build` with the selected batch date. This processes the seeds, Silver views, product snapshot, Gold models and data tests.
+
+The workflow was successfully executed for `2026-11-30`. The dbt task completed with `PASS=100 WARN=0 ERROR=0 SKIP=0`. These 100 successful operations comprise 80 data tests, four seeds, four Silver views, four incremental fact models, seven dimension models and one snapshot.
+
+The workflow was rerun for `2026-11-30` to check repeatability. Before and after the rerun, daily aggregates from `dw.fact_sales` were exported for November 1–30. All 30 rows matched exactly across sales-line counts, distinct receipt counts, total quantities, sales amounts and discounts. The selected day retained 8,800 sales lines, 1,632 receipts and €21,658.35 in sales. This verifies that the rerun preserved these sales aggregates across the loaded month.
+
+![Successful daily warehouse workflow](docs/images/daily-warehouse-success.png)
+
+![Successful dbt build and test summary](docs/images/dbt-build-success.png)
 
 ## Inspect PostgreSQL in pgAdmin
 
@@ -217,6 +234,14 @@ versions do not overlap. Three checks only warn: a store with no sales on a day,
 a sales hour without weather, and a receipt whose payments differ from its sales
 by more than 2 cents (cash rounding).
 
+### dbt model lineage
+
+The graph shows dependencies between Bronze sources, reference seeds,
+Silver views, the product snapshot and Gold models, together with
+downstream tests and analytical queries.
+
+![dbt project lineage](docs/images/dbt-lineage.png)
+
 ### Example queries
 
 The five [dbt analyses](dbt_project/analyses/) answer the Project 1 business
@@ -228,6 +253,28 @@ dbtx compile --select 'path:analyses'
 
 The SQL is written to `/tmp/dbt-target/compiled/retail_dbt/analyses/` inside the
 scheduler.
+
+#### Analytical results
+
+The queries cover November 1–30, 2026, using the implemented Gold tables.
+
+| Business question | Result |
+| --- | --- |
+| Daily sales and basket value | Total sales were €755,152.82 across 51,309 receipts, giving an overall average basket value of €14.72. November 7 had the highest daily sales at €42,254.27. |
+| Sales by product segment | The leading segments were Köögivili (€15,831.53), Kommikarbid (€15,821.54), and Kodum.hele lahja (€13,499.24). |
+| Campaign sales and discounts | Lines with a campaign discount contributed €208,120.87, or 27.56% of sales. These lines received €80,092.58 in total discounts, including €78,096.60 attributed to campaigns. |
+| Sales around public holidays | All 30 loaded dates were classified as “Other day”, averaging €25,171.76 in daily sales. The loaded period provides no holiday or pre-holiday observations for comparison. |
+| Sales by weather | Average sales were €1,893.42 across 352 dry hours and €2,062.06 across 43 rainy hours. Only hours with sales and recorded precipitation are included. These descriptive results do not establish a causal weather effect. |
+
+Output files:
+
+- [Daily sales and basket value](docs/results/daily_sales_and_basket.csv)
+- [Sales by product segment](docs/results/sales_by_product_segment.csv)
+- [Campaign sales and discounts](docs/results/campaign_sales_and_discounts.csv)
+- [Sales around public holidays](docs/results/sales_around_public_holidays.csv)
+- [Sales by weather](docs/results/sales_by_weather.csv)
+
+These results were obtained from the updated SQL analyses in `dbt_project/analyses`.
 
 To use the standalone dbt container from the course practice, enable the optional
 `dbt-cli` profile and run dbt there with the same warehouse profile.
@@ -253,3 +300,4 @@ retain the loaded data for the next startup.
 # AI usage links
 
 Hannes - https://chatgpt.com/share/6b11cc9a-4310-83ed-b037-c879232a11cb
+Robert - https://chatgpt.com/share/6b141bfd-bd58-83eb-b804-aabcab5c740e 
