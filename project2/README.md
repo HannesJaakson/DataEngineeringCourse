@@ -15,12 +15,12 @@ the course's `04_dbt` practice.
 
 ## Current status
 
-| Assignment section | Implemented and verified | Remaining work |
-| --- | --- | --- |
-| **2.1 Data ingestion** | Two sources: daily POS XML files (`load_pos_sales`) and hourly weather from the Environment Agency API (`load_weather_hourly`). Both take date parameters and are idempotent (each file or day is replaced in one transaction). POS files are validated against an XSD before loading; invalid files are quarantined. | – |
-| **2.2 Data storage** | PostgreSQL with separate `bronze`, `silver` and `dw` schemas. Facts are incremental by day. | – |
-| **2.3 Transformation** | dbt builds 4 silver views, 4 facts and 7 dimensions, a product snapshot (SCD2) and 4 seeds. 80 tests; every model and column is documented in YAML. A clean run from empty volumes passes all of them. | – |
-| **2.4 Orchestration** | `daily_warehouse` runs POS validation, POS loading, weather loading and `dbt build` sequentially for a required `batch_date`. A complete run passed all 80 dbt data tests with no warnings or errors. | – |
+| Assignment section | Implemented and verified |
+| --- | --- |
+| **2.1 Data ingestion** | Two sources: daily POS XML files (`load_pos_sales`) and hourly weather from the Environment Agency API (`load_weather_hourly`). Both take date parameters and are idempotent (each file or day is replaced in one transaction). POS files are validated against an XSD before loading; invalid files are quarantined. |
+| **2.2 Data storage** | PostgreSQL with separate `bronze`, `silver` and `dw` schemas. Facts are incremental by day. |
+| **2.3 Transformation** | dbt builds 4 silver views, 4 facts and 7 dimensions, a product snapshot (SCD2) and 4 seeds. 80 tests; every model and column is documented in YAML. A clean run from empty volumes passes all of them. |
+| **2.4 Orchestration** | `daily_warehouse` runs POS validation, POS loading, weather loading and `dbt build` sequentially for a required `batch_date`. A complete run passed all 80 dbt data tests with no warnings or errors. |
 
 ## Start the stack
 
