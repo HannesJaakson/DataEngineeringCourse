@@ -41,7 +41,9 @@ the course's `04_dbt` practice.
    `POS_QUARANTINE_HOST_DIR` (default `../../quarantine`) is a writable folder for
    files that fail validation. Compose creates it if it does not exist.
 
-3. Validate the configuration, build the local images, and start the services.
+   Since the data is somewhat delicate, we cannot make the data fully publicly available. Ask for access to the data by writing here: priit.puuste@ut.ee
+
+4. Validate the configuration, build the local images, and start the services.
 
    ```sh
    docker compose config -q
